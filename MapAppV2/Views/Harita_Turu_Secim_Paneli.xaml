@@ -1,0 +1,20 @@
+﻿<UserControl x:Class="MapAppV2.Views.Harita_Turu_Secim_Paneli"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Width="Auto">
+    <StackPanel Margin="5">
+        <ComboBox x:Name="CmbProvider" SelectionChanged="CmbProvider_SelectionChanged"
+                  Style="{StaticResource MaterialDesignFilledComboBox}" materialDesign:HintAssist.Hint="Harita Kaynağı">
+            <!-- Google Seçenekleri -->
+            <ComboBoxItem Content="Google Satellite" IsSelected="True"/>
+            <ComboBoxItem Content="Google Hybrid"/>
+            <ComboBoxItem Content="Google Maps"/>
+
+            <!-- Bing Seçenekleri -->
+            <ComboBoxItem Content="Bing Satellite"/>
+            <ComboBoxItem Content="Bing Hybrid"/>
+            <ComboBoxItem Content="Bing Maps"/>
+        </ComboBox>
+    </StackPanel>
+</UserControl>

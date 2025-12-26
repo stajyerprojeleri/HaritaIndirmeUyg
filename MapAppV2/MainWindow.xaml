@@ -1,0 +1,110 @@
+﻿<Window x:Class="MapAppV2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:gmap="clr-namespace:GMap.NET.WindowsPresentation;assembly=GMap.NET.WindowsPresentation"
+        xmlns:views="clr-namespace:MapAppV2.Views"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="Harita İndirme Arayüzü" 
+        Icon="map_icon.ico"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        Height="768" Width="1366" 
+        Loaded="Window_Loaded"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontWeight="Regular"
+        TextElement.FontSize="13"
+        TextOptions.TextFormattingMode="Ideal" 
+        TextOptions.TextRenderingMode="Auto"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <!-- Harita Alanı -->
+            <ColumnDefinition Width="350"/>
+            <!-- Sağ Panel -->
+        </Grid.ColumnDefinitions>
+
+        <!-- 1. HARİTA -->
+        <gmap:GMapControl x:Name="Ana_Harita" 
+                          Grid.Column="0" Grid.ColumnSpan="2" 
+                          Zoom="10" MaxZoom="23" MinZoom="0"                        
+                          MouseMove="Haritada_Mouse_Hareketi"
+                          MouseDown="Haritada_Mouse_Tiklandi"
+                          MouseUp="Harita_Tiklanma_Birakildi"
+                          PreviewMouseWheel="MainMap_PreviewMouseWheel"/>
+
+        <!-- ZOOM GÖSTERGESİ (Sol Üst) -->
+        <materialDesign:Card Grid.Column="0" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="20" Padding="8" Background="#99000000" UniformCornerRadius="8" IsHitTestVisible="False">
+            <StackPanel Orientation="Horizontal">
+                <materialDesign:PackIcon Kind="Magnify" Foreground="#00FF00" VerticalAlignment="Center"/>
+                <TextBlock x:Name="LblCurrentZoom" Text="Zoom: --" Foreground="#00FF00" FontWeight="Bold" Margin="5,0,0,0"/>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <!-- KOORDİNAT GÖSTERGESİ (Sol Alt) -->
+        <materialDesign:Card Grid.Column="0" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="20" Padding="8" Background="#99000000" UniformCornerRadius="8" IsHitTestVisible="False">
+            <StackPanel Orientation="Horizontal">
+                <materialDesign:PackIcon Kind="MapMarker" Foreground="Red" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Label_Koordinat" Text="Lat: 0, Lng: 0" Foreground="White" FontWeight="Bold" Margin="5,0,0,0"/>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <!-- 2. SAĞ PANEL -->
+        <Border Grid.Column="1" 
+                Background="#CC121212" 
+                BorderBrush="#555" 
+                BorderThickness="1,0,0,0">
+
+            <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <!-- Başlık -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Harita Tipi -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Hızlı Git -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Seçim Modu -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Zoom -->
+                    <RowDefinition Height="*"/>
+                    <!-- Aksiyonlar -->
+                </Grid.RowDefinitions>
+
+                <!-- BAŞLIK -->
+                <StackPanel Grid.Row="0" Margin="0,0,0,25" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <materialDesign:PackIcon Kind="Radar" Width="28" Height="28" Foreground="{DynamicResource MaterialDesignLightSeparatorBackground}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Text="GÖREV KONTROL" Style="{StaticResource MaterialDesignHeadline6TextBlock}" Foreground="White" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- 1. Harita Tipi -->
+                <views:Harita_Turu_Secim_Paneli x:Name="Harita_Secim_Paneli" Grid.Row="1" Margin="0,0,0,15"/>
+
+                <!-- 2. Hızlı Git -->
+                <views:Hazir_Harita_Secim_Paneli x:Name="Hazir_Harita_Paneli" Grid.Row="2" Margin="0,0,0,15"/>
+
+                <!-- 3. Seçim Modu -->
+                <Border Grid.Row="3" BorderBrush="#666" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,15" Background="#44000000">
+                    <StackPanel>
+                        <TextBlock Text="SEÇİM MODU" Foreground="#AAA" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                        <StackPanel x:Name="PanelSelectionMode" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <RadioButton x:Name="radio_Dikdortgen" Content="DİKDÖRTGEN" GroupName="Mode" IsChecked="False" Margin="5" Foreground="White" FontSize="12" Checked="SelectionMode_Changed"/>
+                            <RadioButton x:Name="radio_Cokgen" Content="ÇOKGENSEL(Polygon)" GroupName="Mode" Margin="15,5,5,5" Foreground="White" FontSize="12" Checked="SelectionMode_Changed"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. Zoom Paneli -->
+                <views:Zoom_Secme_Paneli x:Name="Zoom_Secme_Paneli" Grid.Row="4" Margin="0,0,0,20"/>
+
+                <!-- 5. Aksiyon Paneli -->
+                <views:Ayar_Paneli x:Name="Ayar_Paneli" Grid.Row="5"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

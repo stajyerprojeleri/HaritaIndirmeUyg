@@ -1,0 +1,9 @@
+﻿<UserControl x:Class="MapAppV2.Views.Zoom_Secme_Paneli"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Width="Auto">
+    <StackPanel Margin="5">
+        <ComboBox x:Name="CmbZoom" Style="{StaticResource MaterialDesignFilledComboBox}" materialDesign:HintAssist.Hint="Yakınlaştırma Boyutu"/>
+    </StackPanel>
+</UserControl>

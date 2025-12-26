@@ -1,0 +1,261 @@
+﻿<UserControl x:Class="MapAppV2.Views.Ayar_Paneli"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Width="Auto">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- BAŞLIK -->
+        <Border Grid.Row="0" BorderBrush="#666" BorderThickness="0,0,0,1" Margin="0,0,0,5" Padding="0,0,0,5">
+            <DockPanel>
+                <materialDesign:PackIcon Kind="CrosshairsGps" Foreground="Gray" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <TextBlock Text="KOORDİNAT LİSTESİ" Foreground="Gray" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- TABLO (DataGrid) -->
+        <DataGrid x:Name="GridWaypoints" Grid.Row="1" 
+                  AutoGenerateColumns="False" 
+                  CanUserAddRows="False" 
+                  Background="Transparent"
+                  BorderThickness="0"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="#33FFFFFF"
+                  RowBackground="Transparent"
+                  Foreground="White"
+                  Margin="0,0,0,15">
+
+            <DataGrid.Resources>
+                <!-- Satır stili -->
+                <Style TargetType="DataGridRow">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#22FFFFFF"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+
+                <!-- Başlık stili -->
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="#AAA"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                    <Setter Property="FontSize" Value="11"/>
+                    <Setter Property="Padding" Value="5"/>
+                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                    <Setter Property="BorderBrush" Value="#444"/>
+                </Style>
+
+                <Style TargetType="DataGridCell">
+                    <Setter Property="Padding" Value="5"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                </Style>
+            </DataGrid.Resources>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="30" IsReadOnly="True" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}"/>
+                <DataGridTextColumn Header="ENLEM" Binding="{Binding Latitude}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}"/>
+                <DataGridTextColumn Header="BOYLAM" Binding="{Binding Longitude}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- KONTROLLER -->
+        <StackPanel Grid.Row="2">
+
+            <!-- BÖLME SEÇENEKLERİ -->
+            <GroupBox Header="Büyük Alan Bölme (Grid)" Margin="0,0,0,10" BorderBrush="#444" Foreground="Gray">
+                <StackPanel>
+                    <CheckBox x:Name="ChkSplit" Content="Görüntüyü Parçalara Böl" 
+                      Foreground="White" Margin="0,5" Checked="ChkSplit_Changed" Unchecked="ChkSplit_Changed"/>
+
+                    <Grid x:Name="GridSplitOptions" IsEnabled="False">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox x:Name="TxtGridX" Grid.Column="0" 
+                         materialDesign:HintAssist.Hint="Yatay (X)" 
+                         Foreground="White" Margin="0,5"/>
+
+                        <TextBox x:Name="TxtGridY" Grid.Column="2" 
+                         materialDesign:HintAssist.Hint="Dikey (Y)" 
+                         Foreground="White" Margin="0,5"/>
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+
+
+            <!-- Format Seçimi -->
+            <ComboBox x:Name="CmbDosyaFormati" Style="{StaticResource MaterialDesignFilledComboBox}" materialDesign:HintAssist.Hint="Kayıt Formatı" Foreground="White" Margin="0,0,0,15">
+                <ComboBoxItem Content="JPG" IsSelected="True"/>
+                <ComboBoxItem Content="TIFF"/>
+            </ComboBox>
+
+            <!-- İLERLEME BİLGİLERİ (HIZ ve YÜZDE) -->
+            <Grid Margin="0,5,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- Sol: Hız -->
+                    <ColumnDefinition Width="*"/>
+                    <!-- Orta: Boşluk -->
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- Sağ: Yüzde -->
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="TxtHiz" Text="0 KB/s" Foreground="Cyan" FontSize="11" Grid.Column="0" Visibility="Collapsed"/>
+                <TextBlock x:Name="TxtYuzde" Text="%0.0" Foreground="Yellow" FontWeight="Bold" FontSize="11" Grid.Column="2" Visibility="Collapsed"/>
+            </Grid>
+
+            <!-- İlerleme Çubuğu -->
+            <ProgressBar x:Name="ProgBar" Height="6" Margin="0,2,0,5" Minimum="0" Maximum="100" Value="0" 
+                         Visibility="Collapsed" Foreground="#00FF00" Background="#444"  BorderBrush="Transparent" BorderThickness="0"/>
+
+            <!-- Durum Metni -->
+            <TextBlock x:Name="Lbl_Durum" Text="Sistem Hazır" Foreground="#00FF00" HorizontalAlignment="Right" Margin="0,0,0,15" FontSize="10" FontStyle="Italic"/>
+
+            <!-- BİLGİ PANELİ (PİKSEL + BOYUT) -->
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Right" Margin="0,0,0,15">
+
+                <!-- 1. ÇÖZÜNÜRLÜK (PİKSEL) -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,3">
+                    <TextBlock Text="Çözünürlük: " Foreground="Gray" FontSize="11"/>
+                    <TextBlock x:Name="Lbl_Piksel" Text="-" Foreground="Cyan" FontWeight="Bold" FontSize="11" Margin="5,0,0,0"/>
+                </StackPanel>
+
+                <!-- 2. TAHMİNİ DOSYA BOYUTU -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock Text="Tahmini Boyut: " Foreground="Gray" FontSize="11"/>
+                    <TextBlock x:Name="Lbl_Boyut" Text="Hesaplanıyor..." Foreground="#00FF00" FontWeight="Bold" FontSize="11" Margin="5,0,0,0"/>
+                </StackPanel>
+
+            </StackPanel>
+
+            <!-- Butonlar -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- Sol Taraf (Araçlar) -->
+                    <ColumnDefinition Width="*"/>
+                    <!-- Sağ Taraf (İndir) -->
+                </Grid.ColumnDefinitions>
+
+                <!-- SOL TARAF: TEMİZLE ve GERİ AL -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,10,0">
+
+                    <!-- 1. GERİ AL BUTONU -->
+                    <Button x:Name="BtnUndo" Click="BtnUndo_Click"
+                            Visibility="Collapsed"
+                            Style="{StaticResource MaterialDesignOutlinedButton}" 
+                            Background="Transparent" 
+                            BorderBrush="#555" 
+                            Foreground="Orange" 
+                            ToolTip="Son Noktayı Geri Al" 
+                            Width="45" Height="45" Margin="0,0,5,0" Padding="0">
+                        <materialDesign:PackIcon Kind="Undo" Width="22" Height="22" />
+                    </Button>
+
+                    <!-- 2. TEMİZLE BUTONU -->
+                    <Button x:Name="BtnClear" Click="BtnClear_Click" 
+                            Style="{StaticResource MaterialDesignOutlinedButton}" 
+                            Background="Transparent" 
+                            BorderBrush="#555" 
+                            Foreground="#FF5252" 
+                            ToolTip="Tümünü Temizle" 
+                            Width="45" Height="45" Padding="0">
+                        <materialDesign:PackIcon Kind="TrashCanOutline" Width="22" Height="22" />
+                    </Button>
+
+                </StackPanel>
+
+                <!-- SAĞ TARAF  -->
+                <Grid Grid.Column="1">
+
+                    <!-- 1. NORMAL DURUM: İNDİRME BUTONU -->
+                    <Button x:Name="BtnDownload" Click="BtnDownload_Click" 
+                    Style="{StaticResource MaterialDesignRaisedButton}" 
+                    Height="50"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    materialDesign:ButtonAssist.CornerRadius="6"
+        
+                    Background="{DynamicResource SecondaryHueMidBrush}" 
+                    BorderBrush="#99FFFFFF"
+                    BorderThickness="2"
+                    Foreground="White"
+                    Margin="0,10,0,0">
+
+                        <Button.Effect>
+                            <DropShadowEffect BlurRadius="10" ShadowDepth="4" Opacity="0.4" Direction="270"/>
+                        </Button.Effect>
+
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Download" Width="22" Height="22" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="BÖLGEYİ İNDİR" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- 2. İNDİRME DURUMU: DURAKLAT VE İPTAL -->
+                    <Grid x:Name="GridDownloadingControls" Visibility="Collapsed" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- DURAKLAT BUTONU (Sol) -->
+                        <Button x:Name="BtnPause" Grid.Column="0" Click="BtnPause_Click"
+                        Style="{StaticResource MaterialDesignRaisedButton}" 
+                        Height="50"
+                        materialDesign:ButtonAssist.CornerRadius="6"
+                        Background="Orange" 
+                        BorderBrush="#99FFFFFF"
+                        BorderThickness="2"
+                        Foreground="White">
+
+                            <Button.Effect>
+                                <DropShadowEffect BlurRadius="10" ShadowDepth="4" Opacity="0.4" Direction="270"/>
+                            </Button.Effect>
+
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon x:Name="IconPause" Kind="Pause" Width="24" Height="24" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock x:Name="TxtPause" Text="DURAKLAT" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- İPTAL ET BUTONU (Sağ) -->
+                        <Button x:Name="BtnCancel" Grid.Column="2" Click="BtnCancel_Click"
+                        Style="{StaticResource MaterialDesignRaisedButton}" 
+                        Height="50"
+                        materialDesign:ButtonAssist.CornerRadius="6"
+                        Background="#D32F2F" 
+                        BorderBrush="#99FFFFFF"
+                        BorderThickness="2"
+                        Foreground="White"
+                        ToolTip="İndirmeyi İptal Et">
+
+                            <Button.Effect>
+                                <DropShadowEffect BlurRadius="10" ShadowDepth="4" Opacity="0.4" Direction="270"/>
+                            </Button.Effect>
+
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="CloseBox" Width="24" Height="24" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock Text="İPTAL ET" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </StackPanel>
+    </Grid>
+</UserControl>
